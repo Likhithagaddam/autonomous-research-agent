@@ -6,60 +6,80 @@ from openai import OpenAI
 
 client = OpenAI()
 
+# Search the web
 def search_web(query):
-    results = []
+    links = []
     with DDGS() as ddgs:
-        for r in ddgs.text(query, max_results=3):
-            results.append(r["href"])
-    return results
+        results = ddgs.text(query, max_results=5)
+        for r in results:
+            links.append(r["href"])
+    return links
 
 
-def scrape_text(url):
+# Scrape article content
+def scrape_article(url):
     try:
         res = requests.get(url, timeout=5)
         soup = BeautifulSoup(res.text, "html.parser")
         paragraphs = soup.find_all("p")
         text = " ".join([p.text for p in paragraphs])
-        return text[:3000]
+        return text[:2500]
     except:
         return ""
 
 
-def research_agent(query):
-
-    links = search_web(query)
-
-    content = ""
-    for link in links:
-        content += scrape_text(link)
+# Generate research report
+def generate_report(query, content):
 
     prompt = f"""
-    Answer the question: {query}
+You are an AI research assistant.
 
-    Using this information:
-    {content}
+Question:
+{query}
 
-    Provide a short research summary with key insights.
-    """
+Information:
+{content}
+
+Create a structured research report with:
+
+1. Summary
+2. Key Insights
+3. Important Concepts
+4. Sources
+"""
 
     response = client.chat.completions.create(
         model="gpt-4o-mini",
-        messages=[{"role": "user", "content": prompt}]
+        messages=[{"role":"user","content":prompt}]
     )
 
     return response.choices[0].message.content
 
 
-def run_agent(query):
-    return research_agent(query)
+# Main agent function
+def research_agent(query):
+
+    links = search_web(query)
+
+    combined_text = ""
+    for link in links:
+        article = scrape_article(link)
+        combined_text += article
+
+    report = generate_report(query, combined_text)
+
+    sources = "\n".join(links)
+
+    return report + "\n\nSources:\n" + sources
 
 
+# Gradio interface
 demo = gr.Interface(
-    fn=run_agent,
-    inputs="text",
-    outputs="text",
+    fn=research_agent,
+    inputs=gr.Textbox(label="Enter your research question"),
+    outputs=gr.Textbox(label="Research Report"),
     title="Autonomous Research Agent",
-    description="AI agent that searches the web and generates research summaries."
+    description="AI agent that searches the web, analyzes information, and generates research reports."
 )
 
 demo.launch()
