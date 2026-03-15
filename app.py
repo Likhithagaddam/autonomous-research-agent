@@ -76,18 +76,23 @@ def research_agent(query):
 
     combined_text = "\n".join(articles)
 
+    # If no content found
+    if not combined_text:
+        return "No useful content found from web sources."
+
     report = generate_report(query, combined_text)
 
     sources = "\n".join([f"{i+1}. {link}" for i, link in enumerate(links)])
 
     if not sources:
         sources = "No sources found."
-        final_output = f"""
+
+    final_output = f"""
 📊 Research Report
 
 {report}
 
-🔗 Sources Used:
+🔗 Sources Used
 {sources}
 """
 
