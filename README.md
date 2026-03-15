@@ -20,10 +20,10 @@ An agentic AI system that performs autonomous web research.
 - LLM-powered research reports
 
 ## Tech Stack
-Python
-Groq LLM API
-BeautifulSoup
-DuckDuckGo Search
-Gradio
+- Python
+- Groq LLM API
+- BeautifulSoup
+- DuckDuckGo Search
+- Gradio
 
 Check out the configuration reference at https://huggingface.co/docs/hub/spaces-config-reference
