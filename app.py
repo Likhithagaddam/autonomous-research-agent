@@ -60,8 +60,6 @@ Create a professional research report with:
 # Main agent function
 def research_agent(query):
 
-    def research_agent(query):
-
     links = search_web(query)
 
     articles = []
@@ -78,13 +76,13 @@ def research_agent(query):
     sources = "\n".join([f"{i+1}. {link}" for i, link in enumerate(links)])
 
     final_output = f"""
-    📊 Research Report
+📊 Research Report
 
-    {report}
+{report}
 
-    🔗 Sources
-    {sources}
-    """
+🔗 Sources
+{sources}
+"""
 
     return final_output
 
