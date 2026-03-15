@@ -1,7 +1,7 @@
 import gradio as gr
 import requests
 from bs4 import BeautifulSoup
-from duckduckgo_search import DDGS
+from ddgs import DDGS
 from groq import Groq
 import os
 
@@ -9,6 +9,7 @@ client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 
 # Search the web
 def search_web(query):
+
     links = []
 
     with DDGS() as ddgs:
