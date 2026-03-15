@@ -67,15 +67,18 @@ def research_agent(query):
 
     report = generate_report(query, combined_text)
 
-    sources = "\n".join(links)
+    sources = "\n".join([f"{i+1}. {link}" for i, link in enumerate(links)])
 
-    return report + "\n\nSources:\n" + sources
+    return report + "\n\n🔗 Sources Used:\n" + sources
 
 
 # Gradio interface
 demo = gr.Interface(
     fn=research_agent,
-    inputs=gr.Textbox(label="Enter your research question"),
+    inputs=gr.Textbox(
+    label="Research Question",
+    placeholder="Example: Latest trends in agentic AI"
+    ),
     outputs=gr.Textbox(label="Research Report"),
     title="Autonomous Research Agent",
     description="AI agent that searches the web, analyzes information, and generates research reports."
