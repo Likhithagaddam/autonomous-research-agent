@@ -35,16 +35,18 @@ def generate_report(query, content):
     prompt = f"""
 You are an AI research assistant.
 
-Question:
+Research Question:
 {query}
 
-Information:
+Information gathered from multiple web sources:
 {content}
 
-Create a structured research report with:
-1. Summary
+Create a professional research report with:
+
+1. Overview
 2. Key Insights
-3. Important Concepts
+3. Important Techniques or Concepts
+4. Future Trends
 """
 
     response = client.chat.completions.create(
@@ -58,30 +60,45 @@ Create a structured research report with:
 # Main agent function
 def research_agent(query):
 
+    def research_agent(query):
+
     links = search_web(query)
 
-    combined_text = ""
+    articles = []
+
     for link in links:
         article = scrape_article(link)
-        combined_text += article
+        if article:
+            articles.append(article)
+
+    combined_text = "\n".join(articles)
 
     report = generate_report(query, combined_text)
 
     sources = "\n".join([f"{i+1}. {link}" for i, link in enumerate(links)])
 
-    return report + "\n\n🔗 Sources Used:\n" + sources
+    final_output = f"""
+    📊 Research Report
+
+    {report}
+
+    🔗 Sources
+    {sources}
+    """
+
+    return final_output
 
 
 # Gradio interface
 demo = gr.Interface(
     fn=research_agent,
     inputs=gr.Textbox(
-    label="Research Question",
-    placeholder="Example: Latest trends in agentic AI"
+        label="Research Question",
+        placeholder="Example: Latest trends in Agentic AI"
     ),
-    outputs=gr.Textbox(label="Research Report"),
+    outputs=gr.Textbox(label="AI Research Report"),
     title="Autonomous Research Agent",
-    description="AI agent that searches the web, analyzes information, and generates research reports."
+    description="Multi-agent AI system that performs web research and generates structured reports."
 )
 
 demo.launch()
