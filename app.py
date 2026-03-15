@@ -10,10 +10,14 @@ client = Groq(api_key=os.getenv("GROQ_API_KEY"))
 # Search the web
 def search_web(query):
     links = []
+
     with DDGS() as ddgs:
         results = ddgs.text(query, max_results=5)
+
         for r in results:
-            links.append(r["href"])
+            if "href" in r:
+                links.append(r["href"])
+
     return links
 
 
@@ -75,12 +79,14 @@ def research_agent(query):
 
     sources = "\n".join([f"{i+1}. {link}" for i, link in enumerate(links)])
 
-    final_output = f"""
+    if not sources:
+        sources = "No sources found."
+        final_output = f"""
 📊 Research Report
 
 {report}
 
-🔗 Sources
+🔗 Sources Used:
 {sources}
 """
 
